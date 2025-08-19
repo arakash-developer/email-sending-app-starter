@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Email SaaS Admin</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f9fafb;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+      .card {
+        background: white;
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+      .tabs {
+        display: flex;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .tab {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+      .tab.active {
+        border-bottom-color: #3b82f6;
+        color: #3b82f6;
+        font-weight: 600;
+      }
+      label {
+        display: block;
+        margin-top: 0.75rem;
+        font-weight: 600;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 0.6rem 0.7rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.7rem 1rem;
+        border: 0;
+        border-radius: 10px;
+        background: #111827;
+        color: #fff;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #6b7280;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.75rem;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      th {
+        background-color: #f9fafb;
+      }
+      .muted {
+        color: #6b7280;
+        font-size: 0.9rem;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge.success {
+        background-color: #d1fae5;
+        color: #047857;
+      }
+      .badge.warning {
+        background-color: #fef3c7;
+        color: #92400e;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+      }
+      .template-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        cursor: pointer;
+      }
+      .template-card:hover {
+        border-color: #3b82f6;
+      }
+      pre {
+        background: #f3f4f6;
+        padding: 1rem;
+        border-radius: 8px;
+        overflow: auto;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+      }
+      .api-key {
+        font-family: monospace;
+        background: #f3f4f6;
+        padding: 0.5rem;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Email Sending SaaS</h1>
+        <div>
+          <span id="username">Not logged in</span>
+          <button onclick="logout()" id="logoutBtn" style="display: none">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div id="loginCard" class="card">
+        <h2>Login</h2>
+        <div class="form-group">
+          <label>API Key</label>
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="Enter your API key"
+          />
+        </div>
+        <button onclick="login()">Login</button>
+        <p class="muted">Don't have an API key? Contact the administrator.</p>
+      </div>
+
+      <div id="adminPanel" style="display: none">
+        <div class="tabs">
+          <div class="tab active" onclick="showTab('dashboard')">Dashboard</div>
+          <div class="tab" onclick="showTab('sendEmail')">Send Email</div>
+          <div class="tab" onclick="showTab('templates')">Templates</div>
+          <div class="tab" onclick="showTab('users')">Users</div>
+        </div>
+
+        <div id="dashboard" class="tab-content">
+          <div class="card">
+            <h2>Account Overview</h2>
+            <div id="accountInfo">Loading...</div>
+          </div>
+
+          <div class="card">
+            <h2>Recent Activity</h2>
+            <p class="muted">Coming soon: Email sending logs and analytics</p>
+          </div>
+        </div>
+
+        <div id="sendEmail" class="tab-content" style="display: none">
+          <div class="card">
+            <h2>Send Email</h2>
+
+            <div class="form-group">
+              <label>Email Template</label>
+              <select id="emailTemplate" onchange="loadTemplate()">
+                <option value="">No template (custom email)</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <div class="form-group">
+                <label>To (email)</label>
+                <input id="toEmail" placeholder="user@example.com" />
+              </div>
+              <div class="form-group">
+                <label>To (name, optional)</label>
+                <input id="toName" placeholder="User" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="form-group">
+                <label>From (email, optional)</label>
+                <input id="fromEmail" placeholder="no-reply@example.com" />
+              </div>
+              <div class="form-group">
+                <label>From (name, optional)</label>
+                <input id="fromName" placeholder="Your App" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Subject</label>
+              <input id="subject" placeholder="Hello from my app!" />
+            </div>
+
+            <div class="form-group">
+              <label>HTML</label>
+              <textarea id="html" rows="6">
+<h1>Hi there!</h1><p>This is a test email.</p></textarea
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Text (optional)</label>
+              <textarea id="text" rows="4">
+Hi there! This is a test email.</textarea
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Template Variables (JSON)</label>
+              <textarea
+                id="templateVariables"
+                rows="4"
+                placeholder='{"name": "John Doe", "company": "ACME Inc"}'
+              ></textarea>
+              <p class="muted">
+                Enter key-value pairs to replace {{variables}} in the template
+              </p>
+            </div>
+
+            <div class="form-group">
+              <label>Attachment (optional)</label>
+              <input id="attach" type="file" />
+            </div>
+
+            <button onclick="sendEmail()">Send Email</button>
+
+            <h3>Result</h3>
+            <pre id="sendResult"></pre>
+          </div>
+        </div>
+
+        <div id="templates" class="tab-content" style="display: none">
+          <div class="card">
+            <h2>Email Templates</h2>
+            <button onclick="showNewTemplateForm()">Create New Template</button>
+
+            <div id="templateList" class="grid" style="margin-top: 1.5rem">
+              Loading templates...
+            </div>
+          </div>
+
+          <div id="templateForm" class="card" style="display: none">
+            <h2 id="templateFormTitle">Create New Template</h2>
+
+            <div class="form-group">
+              <label>Template ID</label>
+              <input id="templateId" placeholder="welcome-email" />
+            </div>
+
+            <div class="form-group">
+              <label>Template Name</label>
+              <input id="templateName" placeholder="Welcome Email" />
+            </div>
+
+            <div class="form-group">
+              <label>Subject</label>
+              <input
+                id="templateSubject"
+                placeholder="Welcome to {{company}}!"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>HTML Content</label>
+              <textarea
+                id="templateHtml"
+                rows="10"
+                placeholder="<h1>Welcome, {{name}}!</h1><p>Thank you for signing up.</p>"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Text Content</label>
+              <textarea
+                id="templateText"
+                rows="6"
+                placeholder="Welcome, {{name}}! Thank you for signing up."
+              ></textarea>
+            </div>
+
+            <div>
+              <button onclick="saveTemplate()">Save Template</button>
+              <button class="secondary" onclick="cancelTemplateEdit()">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="users" class="tab-content" style="display: none">
+          <div class="card">
+            <h2>User Management</h2>
+            <button onclick="showNewUserForm()">Create New User</button>
+
+            <div id="userList" style="margin-top: 1.5rem">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Daily Limit</th>
+                    <th>Usage Today</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr>
+                    <td colspan="5">Loading users...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="userForm" class="card" style="display: none">
+            <h2>Create New User</h2>
+
+            <div class="form-group">
+              <label>Name</label>
+              <input id="userName" placeholder="John Doe" />
+            </div>
+
+            <div class="form-group">
+              <label>Email</label>
+              <input
+                id="userEmail"
+                type="email"
+                placeholder="john@example.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Daily Email Limit</label>
+              <input
+                id="userLimit"
+                type="number"
+                value="100"
+                min="1"
+                max="10000"
+              />
+            </div>
+
+            <div id="apiKeyDisplay" style="display: none; margin-top: 1rem">
+              <h3>API Key (Copy this - it won't be shown again)</h3>
+              <div class="api-key" id="newApiKey"></div>
+            </div>
+
+            <div>
+              <button onclick="createUser()">Create User</button>
+              <button class="secondary" onclick="cancelUserCreate()">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // API Configuration
+      const API_BASE = "http://localhost:5001";
+      let currentApiKey = localStorage.getItem("apiKey");
+      let currentUser = null;
+      let templates = [];
+
+      // Initialize app
+      window.onload = function () {
+        if (currentApiKey) {
+          login(true);
+        }
+      };
+
+      // Authentication
+      async function login(silent = false) {
+        if (!silent) {
+          currentApiKey = document.getElementById("apiKeyInput").value.trim();
+          if (!currentApiKey) {
+            alert("Please enter an API key");
+            return;
+          }
+          localStorage.setItem("apiKey", currentApiKey);
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/api/account`, {
+            headers: { "X-API-Key": currentApiKey },
+          });
+
+          if (!response.ok) {
+            throw new Error("Authentication failed");
+          }
+
+          const data = await response.json();
+          currentUser = data.user;
+
+          document.getElementById("loginCard").style.display = "none";
+          document.getElementById("adminPanel").style.display = "block";
+          document.getElementById("username").textContent = currentUser.name;
+          document.getElementById("logoutBtn").style.display = "inline-block";
+
+          // Load initial data
+          loadAccountInfo();
+          loadTemplates();
+        } catch (error) {
+          if (!silent) {
+            alert("Login failed: " + error.message);
+            localStorage.removeItem("apiKey");
+          }
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem("apiKey");
+        currentApiKey = null;
+        currentUser = null;
+        document.getElementById("loginCard").style.display = "block";
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("username").textContent = "Not logged in";
+        document.getElementById("logoutBtn").style.display = "none";
+      }
+
+      // Tab navigation
+      function showTab(tabId) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((tab) => tab.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((content) => (content.style.display = "none"));
+
+        document
+          .querySelector(`.tab[onclick="showTab('${tabId}')"]`)
+          .classList.add("active");
+        document.getElementById(tabId).style.display = "block";
+      }
+
+      // Load account information
+      async function loadAccountInfo() {
+        try {
+          const response = await fetch(`${API_BASE}/api/account`, {
+            headers: { "X-API-Key": currentApiKey },
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to load account info");
+          }
+
+          const data = await response.json();
+          const user = data.user;
+
+          let usagePercent = (
+            (user.usageToday / user.dailyLimit) *
+            100
+          ).toFixed(1);
+
+          document.getElementById("accountInfo").innerHTML = `
+            <p><strong>Name:</strong> ${user.name}</p>
+            <p><strong>Email:</strong> ${user.email}</p>
+            <p><strong>Daily Email Limit:</strong> ${user.dailyLimit}</p>
+            <p><strong>Usage Today:</strong> ${user.usageToday} (${usagePercent}%)</p>
+            <progress value="${user.usageToday}" max="${user.dailyLimit}" style="width: 100%"></progress>
+          `;
+        } catch (error) {
+          document.getElementById(
+            "accountInfo"
+          ).innerHTML = `<p>Error loading account info: ${error.message}</p>`;
+        }
+      }
+
+      // Email Templates
+      async function loadTemplates() {
+        try {
+          const response = await fetch(`${API_BASE}/api/templates`, {
+            headers: { "X-API-Key": currentApiKey },
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to load templates");
+          }
+
+          const data = await response.json();
+          templates = data.templates;
+
+          // Update template dropdown in send email form
+          const templateSelect = document.getElementById("emailTemplate");
+          templateSelect.innerHTML =
+            '<option value="">No template (custom email)</option>';
+
+          templates.forEach((template) => {
+            const option = document.createElement("option");
+            option.value = template.id;
+            option.textContent = template.name;
+            templateSelect.appendChild(option);
+          });
+
+          // Update template list in templates tab
+          let templateListHtml = "";
+          if (templates.length === 0) {
+            templateListHtml = "<p>No templates found.</p>";
+          } else {
+            templates.forEach((template) => {
+              templateListHtml += `
+                <div class="template-card" onclick="editTemplate('${template.id}')">
+                  <h3>${template.name}</h3>
+                  <p class="muted">${template.subject}</p>
+                  <p>ID: ${template.id}</p>
+                </div>
+              `;
+            });
+          }
+
+          document.getElementById("templateList").innerHTML = templateListHtml;
+        } catch (error) {
+          document.getElementById(
+            "templateList"
+          ).innerHTML = `<p>Error loading templates: ${error.message}</p>`;
+        }
+      }
+
+      async function loadTemplate() {
+        const templateId = document.getElementById("emailTemplate").value;
+        if (!templateId) return;
+
+        try {
+          const response = await fetch(
+            `${API_BASE}/api/templates/${templateId}`,
+            {
+              headers: { "X-API-Key": currentApiKey },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load template");
+          }
+
+          const data = await response.json();
+          const template = data.template;
+
+          document.getElementById("subject").value = template.subject;
+          document.getElementById("html").value = template.html || "";
+          document.getElementById("text").value = template.text || "";
+        } catch (error) {
+          alert("Error loading template: " + error.message);
+        }
+      }
+
+      function showNewTemplateForm() {
+        document.getElementById("templateFormTitle").textContent =
+          "Create New Template";
+        document.getElementById("templateId").value = "";
+        document.getElementById("templateId").disabled = false;
+        document.getElementById("templateName").value = "";
+        document.getElementById("templateSubject").value = "";
+        document.getElementById("templateHtml").value = "";
+        document.getElementById("templateText").value = "";
+        document.getElementById("templateForm").style.display = "block";
+      }
+
+      async function editTemplate(templateId) {
+        try {
+          const response = await fetch(
+            `${API_BASE}/api/templates/${templateId}`,
+            {
+              headers: { "X-API-Key": currentApiKey },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load template");
+          }
+
+          const data = await response.json();
+          const template = data.template;
+
+          document.getElementById("templateFormTitle").textContent =
+            "Edit Template";
+          document.getElementById("templateId").value = template.id;
+          document.getElementById("templateId").disabled = true;
+          document.getElementById("templateName").value = template.name;
+          document.getElementById("templateSubject").value = template.subject;
+          document.getElementById("templateHtml").value = template.html || "";
+          document.getElementById("templateText").value = template.text || "";
+          document.getElementById("templateForm").style.display = "block";
+        } catch (error) {
+          alert("Error loading template: " + error.message);
+        }
+      }
+
+      async function saveTemplate() {
+        const templateData = {
+          id: document.getElementById("templateId").value.trim(),
+          name: document.getElementById("templateName").value.trim(),
+          subject: document.getElementById("templateSubject").value.trim(),
+          html: document.getElementById("templateHtml").value.trim(),
+          text: document.getElementById("templateText").value.trim(),
+        };
+
+        if (!templateData.id || !templateData.name || !templateData.subject) {
+          alert("Template ID, name, and subject are required");
+          return;
+        }
+
+        if (!templateData.html && !templateData.text) {
+          alert("Either HTML or text content is required");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/api/templates`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-API-Key": currentApiKey,
+            },
+            body: JSON.stringify(templateData),
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to save template");
+          }
+
+          document.getElementById("templateForm").style.display = "none";
+          loadTemplates();
+        } catch (error) {
+          alert("Error saving template: " + error.message);
+        }
+      }
+
+      function cancelTemplateEdit() {
+        document.getElementById("templateForm").style.display = "none";
+      }
+
+      // Send Email
+      async function sendEmail() {
+        const toEmail = document.getElementById("toEmail").value.trim();
+        const toName = document.getElementById("toName").value.trim();
+        const fromEmail = document.getElementById("fromEmail").value.trim();
+        const fromName = document.getElementById("fromName").value.trim();
+        const subject = document.getElementById("subject").value.trim();
+        const html = document.getElementById("html").value;
+        const text = document.getElementById("text").value;
+        const templateId = document.getElementById("emailTemplate").value;
+        const templateVariablesText = document
+          .getElementById("templateVariables")
+          .value.trim();
+        const fileInput = document.getElementById("attach");
+
+        if (!toEmail) {
+          alert("Recipient email is required");
+          return;
+        }
+
+        if (!templateId && !subject) {
+          alert("Subject is required");
+          return;
+        }
+
+        if (!templateId && !html && !text) {
+          alert("Either HTML or text content is required");
+          return;
+        }
+
+        const payload = {
+          to: [{ email: toEmail, ...(toName ? { name: toName } : {}) }],
+          subject,
+          html,
+          text,
+        };
+
+        if (templateId) {
+          payload.templateId = templateId;
+
+          if (templateVariablesText) {
+            try {
+              payload.templateData = JSON.parse(templateVariablesText);
+            } catch (e) {
+              alert("Invalid JSON in template variables");
+              return;
+            }
+          }
+        }
+
+        if (fromEmail) {
+          payload.from = {
+            email: fromEmail,
+            ...(fromName ? { name: fromName } : {}),
+          };
+        }
+
+        // Add attachment if provided
+        if (fileInput.files && fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const base64 = await fileToBase64(file);
+          payload.attachments = [
+            {
+              filename: file.name,
+              contentBase64: base64.split(",")[1],
+              contentType: file.type || "application/octet-stream",
+            },
+          ];
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/api/send`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-API-Key": currentApiKey,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const result = await response.json();
+          document.getElementById("sendResult").textContent = JSON.stringify(
+            result,
+            null,
+            2
+          );
+
+          if (response.ok) {
+            // Refresh account info to show updated usage
+            loadAccountInfo();
+          }
+        } catch (error) {
+          document.getElementById("sendResult").textContent = JSON.stringify(
+            { error: error.message },
+            null,
+            2
+          );
+        }
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // User Management
+      function showNewUserForm() {
+        document.getElementById("userName").value = "";
+        document.getElementById("userEmail").value = "";
+        document.getElementById("userLimit").value = "100";
+        document.getElementById("apiKeyDisplay").style.display = "none";
+        document.getElementById("userForm").style.display = "block";
+      }
+
+      async function createUser() {
+        const userName = document.getElementById("userName").value.trim();
+        const userEmail = document.getElementById("userEmail").value.trim();
+        const userLimit = parseInt(document.getElementById("userLimit").value);
+
+        if (!userName || !userEmail) {
+          alert("Name and email are required");
+          return;
+        }
+
+        try {
+          // This is a simplified demo - in a real app, you'd have proper admin authentication
+          const adminToken = prompt("Enter admin token to create a new user:");
+
+          if (!adminToken) return;
+
+          const response = await fetch(`${API_BASE}/api/keys`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Admin-Token": adminToken,
+            },
+            body: JSON.stringify({
+              name: userName,
+              email: userEmail,
+              dailyLimit: userLimit,
+            }),
+          });
+
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || "Failed to create user");
+          }
+
+          const data = await response.json();
+
+          // Display the new API key
+          document.getElementById("newApiKey").textContent = data.apiKey;
+          document.getElementById("apiKeyDisplay").style.display = "block";
+
+          // Disable form inputs
+          document.getElementById("userName").disabled = true;
+          document.getElementById("userEmail").disabled = true;
+          document.getElementById("userLimit").disabled = true;
+        } catch (error) {
+          alert("Error creating user: " + error.message);
+        }
+      }
+
+      function cancelUserCreate() {
+        document.getElementById("userForm").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

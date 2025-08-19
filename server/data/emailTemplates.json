@@ -1,0 +1,23 @@
+{
+  "welcome": {
+    "id": "welcome",
+    "name": "Welcome Email",
+    "subject": "Welcome to {{company}}!",
+    "html": "<h1>Welcome to {{company}}!</h1><p>Hello {{name}},</p><p>Thank you for signing up. We are excited to have you!</p>",
+    "text": "Welcome to {{company}}!\n\nHello {{name}},\n\nThank you for signing up. We are excited to have you!"
+  },
+  "password-reset": {
+    "id": "password-reset",
+    "name": "Password Reset",
+    "subject": "Password Reset Request",
+    "html": "<h1>Password Reset</h1><p>Hello {{name}},</p><p>Click the link below to reset your password:</p><p><a href=\"{{resetLink}}\">Reset Password</a></p>",
+    "text": "Password Reset\n\nHello {{name}},\n\nClick the link below to reset your password:\n\n{{resetLink}}"
+  },
+  "invoice": {
+    "id": "invoice",
+    "name": "Invoice",
+    "subject": "Invoice #{{invoiceNumber}}",
+    "html": "<h1>Invoice #{{invoiceNumber}}</h1><p>Hello {{name}},</p><p>Your invoice for {{amount}} is due on {{dueDate}}.</p>",
+    "text": "Invoice #{{invoiceNumber}}\n\nHello {{name}},\n\nYour invoice for {{amount}} is due on {{dueDate}}."
+  }
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "1",
+    "name": "Demo User",
+    "email": "demo@example.com",
+    "apiKey": "0123456789abcdef0123456789abcdef",
+    "dailyLimit": 100,
+    "usageToday": 0,
+    "lastResetDate": "2025-08-19"
+  }
+]
