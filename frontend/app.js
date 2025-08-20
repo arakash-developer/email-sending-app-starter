@@ -1,5 +1,5 @@
 
-const API_BASE = "http://160.25.7.194:5001/";
+const API_BASE = "http://160.25.7.194:587/";
 
 async function sendEmail() {
   const toEmail = document.getElementById("toEmail").value.trim();
